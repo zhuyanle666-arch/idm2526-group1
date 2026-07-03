@@ -4,7 +4,7 @@ import {
   TouchableOpacity, FlatList, ActivityIndicator,
 } from 'react-native';
 import { useAuth } from '../hooks/useAuth';
-import { getItems } from '../services/firestore';
+import { subscribeItems } from '../services/firestore';
 import { logoutUser } from '../services/auth';
 import { Item } from '../types';
 
@@ -14,20 +14,14 @@ export default function HomeScreen({ navigation }: any) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchItems();
-  }, []);
-
-  const fetchItems = async () => {
     if (!user) return;
-    try {
-      const data = await getItems(user.uid);
-      setItems(data);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+    const unsub = subscribeItems(
+      user.uid,
+      (data) => { setItems(data); setLoading(false); },
+      (err) => { console.error('[HomeScreen]', err.message); setLoading(false); },
+    );
+    return unsub;
+  }, [user]);
 
   const recentItems = items.slice(0, 4);
 
@@ -41,7 +35,7 @@ export default function HomeScreen({ navigation }: any) {
           <Text style={styles.name}>{user?.displayName || 'Traveller'}</Text>
         </View>
         <TouchableOpacity onPress={logoutUser} style={styles.logoutBtn}>
-          <Text style={styles.logoutText}>登出</Text>
+          <Text style={styles.logoutText}>Sign out</Text>
         </TouchableOpacity>
       </View>
 
@@ -49,13 +43,13 @@ export default function HomeScreen({ navigation }: any) {
       <View style={styles.statsRow}>
         <View style={styles.statCard}>
           <Text style={styles.statNumber}>{items.length}</Text>
-          <Text style={styles.statLabel}>收藏品</Text>
+          <Text style={styles.statLabel}>Items</Text>
         </View>
         <View style={styles.statCard}>
           <Text style={styles.statNumber}>
             {[...new Set(items.map(i => i.location).filter(Boolean))].length}
           </Text>
-          <Text style={styles.statLabel}>旅行地點</Text>
+          <Text style={styles.statLabel}>Destinations</Text>
         </View>
       </View>
 
@@ -64,19 +58,19 @@ export default function HomeScreen({ navigation }: any) {
         style={styles.addButton}
         onPress={() => navigation.navigate('AddItem')}
       >
-        <Text style={styles.addButtonText}>＋ 新增收藏品</Text>
+        <Text style={styles.addButtonText}>＋ Add Item</Text>
       </TouchableOpacity>
 
       {/* Recent Items */}
-      <Text style={styles.sectionTitle}>最近新增</Text>
+      <Text style={styles.sectionTitle}>Recent Items</Text>
 
       {loading ? (
         <ActivityIndicator style={{ marginTop: 24 }} />
       ) : recentItems.length === 0 ? (
         <View style={styles.emptyState}>
           <Text style={styles.emptyIcon}>🧳</Text>
-          <Text style={styles.emptyTitle}>還沒有收藏品</Text>
-          <Text style={styles.emptySubtitle}>把你的旅行紀念品數位化，開始建立你的私人博物館</Text>
+          <Text style={styles.emptyTitle}>No items yet</Text>
+          <Text style={styles.emptySubtitle}>Start building your personal travel museum by adding your first souvenir.</Text>
         </View>
       ) : (
         <FlatList

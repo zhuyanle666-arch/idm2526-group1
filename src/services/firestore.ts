@@ -1,7 +1,7 @@
 import {
   collection, addDoc, getDocs, getDoc,
   doc, deleteDoc, updateDoc, query,
-  where, orderBy, serverTimestamp,
+  where, orderBy, serverTimestamp, onSnapshot,
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { Item, Moodboard } from '../types';
@@ -25,6 +25,21 @@ export const getItems = async (userId: string): Promise<Item[]> => {
   );
   const snapshot = await getDocs(q);
   return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Item));
+};
+
+export const subscribeItems = (
+  userId: string,
+  onData: (items: Item[]) => void,
+  onError?: (err: Error) => void,
+) => {
+  const q = query(
+    collection(db, 'items'),
+    where('userId', '==', userId),
+    orderBy('createdAt', 'desc')
+  );
+  return onSnapshot(q, (snapshot) => {
+    onData(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Item)));
+  }, onError);
 };
 
 export const getItem = async (itemId: string): Promise<Item | null> => {

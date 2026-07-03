@@ -17,30 +17,30 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async () => {
-    if (!email) return Alert.alert('錯誤', '請輸入 Email');
+    if (!email) return Alert.alert('Error', 'Please enter your email.');
     setLoading(true);
     try {
       if (mode === 'login') {
-        if (!password) return Alert.alert('錯誤', '請輸入密碼');
+        if (!password) return Alert.alert('Error', 'Please enter your password.');
         await loginUser(email, password);
       } else if (mode === 'register') {
-        if (!displayName) return Alert.alert('錯誤', '請輸入名稱');
-        if (!password) return Alert.alert('錯誤', '請輸入密碼');
-        if (password !== confirmPassword) return Alert.alert('錯誤', '兩次密碼不一致');
-        if (password.length < 6) return Alert.alert('錯誤', '密碼至少需要 6 個字元');
+        if (!displayName) return Alert.alert('Error', 'Please enter your name.');
+        if (!password) return Alert.alert('Error', 'Please enter a password.');
+        if (password !== confirmPassword) return Alert.alert('Error', 'Passwords do not match.');
+        if (password.length < 6) return Alert.alert('Error', 'Password must be at least 6 characters.');
         await registerUser(email, password, displayName);
       } else if (mode === 'forgot') {
         await resetPassword(email);
-        Alert.alert('已寄出', '請檢查你的信箱，點擊連結重設密碼');
+        Alert.alert('Email sent', 'Check your inbox for a password reset link.');
         setMode('login');
       }
     } catch (error: any) {
-      const msg = error.code === 'auth/user-not-found' ? '找不到此帳號'
-        : error.code === 'auth/wrong-password' ? '密碼錯誤'
-        : error.code === 'auth/email-already-in-use' ? '此 Email 已被使用'
-        : error.code === 'auth/invalid-email' ? 'Email 格式不正確'
-        : error.message;
-      Alert.alert('錯誤', msg);
+      const msg = error.code === 'auth/user-not-found' ? 'Account not found.'
+        : error.code === 'auth/wrong-password' ? 'Incorrect password.'
+          : error.code === 'auth/email-already-in-use' ? 'This email is already in use.'
+            : error.code === 'auth/invalid-email' ? 'Invalid email format.'
+              : error.message;
+      Alert.alert('Error', msg);
     } finally {
       setLoading(false);
     }
@@ -55,14 +55,14 @@ export default function LoginScreen() {
         <View style={styles.header}>
           <Text style={styles.logo}>✈️</Text>
           <Text style={styles.title}>Travel Museum</Text>
-          <Text style={styles.subtitle}>你的私人旅行記憶博物館</Text>
+          <Text style={styles.subtitle}>Your personal travel memory museum</Text>
         </View>
 
         <View style={styles.form}>
           {mode === 'register' && (
             <TextInput
               style={styles.input}
-              placeholder="你的名稱"
+              placeholder="Your name"
               value={displayName}
               onChangeText={setDisplayName}
               autoCapitalize="words"
@@ -80,7 +80,7 @@ export default function LoginScreen() {
           {mode !== 'forgot' && (
             <TextInput
               style={styles.input}
-              placeholder="密碼"
+              placeholder="Password"
               value={password}
               onChangeText={setPassword}
               secureTextEntry
@@ -89,7 +89,7 @@ export default function LoginScreen() {
           {mode === 'register' && (
             <TextInput
               style={styles.input}
-              placeholder="確認密碼"
+              placeholder="Confirm password"
               value={confirmPassword}
               onChangeText={setConfirmPassword}
               secureTextEntry
@@ -101,7 +101,7 @@ export default function LoginScreen() {
               <ActivityIndicator color="#fff" />
             ) : (
               <Text style={styles.buttonText}>
-                {mode === 'login' ? '登入' : mode === 'register' ? '註冊' : '發送重設信件'}
+                {mode === 'login' ? 'Sign In' : mode === 'register' ? 'Create Account' : 'Send Reset Email'}
               </Text>
             )}
           </TouchableOpacity>
@@ -109,21 +109,21 @@ export default function LoginScreen() {
           {mode === 'login' && (
             <>
               <TouchableOpacity onPress={() => setMode('register')}>
-                <Text style={styles.link}>還沒有帳號？立即註冊</Text>
+                <Text style={styles.link}>Don't have an account? Sign up</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => setMode('forgot')}>
-                <Text style={styles.link}>忘記密碼？</Text>
+                <Text style={styles.link}>Forgot password?</Text>
               </TouchableOpacity>
             </>
           )}
           {mode === 'register' && (
             <TouchableOpacity onPress={() => setMode('login')}>
-              <Text style={styles.link}>已有帳號？登入</Text>
+              <Text style={styles.link}>Already have an account? Sign in</Text>
             </TouchableOpacity>
           )}
           {mode === 'forgot' && (
             <TouchableOpacity onPress={() => setMode('login')}>
-              <Text style={styles.link}>返回登入</Text>
+              <Text style={styles.link}>Back to sign in</Text>
             </TouchableOpacity>
           )}
         </View>
